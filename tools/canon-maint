@@ -1,0 +1,119 @@
+#!/bin/bash
+# canon-maint — run Canon PIXMA G1010 maintenance from macOS (or any CUPS client)
+# against a Linux CUPS server that owns the printer.
+#
+# macOS gives you no maintenance UI for a network queue, and an IPP Everywhere
+# queue rejects application/vnd.cups-command locally. So the command file is sent
+# straight to the *server's* queue, which owns the printer and does have the
+# IVEC command filter. No sudo needed on the client.
+#
+# Config (override with env vars):
+CANON_SERVER="${CANON_SERVER:-ranlabs-s1.n.b:631}"
+CANON_QUEUE="${CANON_QUEUE:-Canon_G1010_series}"
+
+set -u
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+usage() {
+    cat <<EOF
+canon-maint — Canon PIXMA G1010 maintenance via CUPS server ${CANON_SERVER}
+
+  canon-maint status                 printer state and any error code
+  canon-maint nozzle                 nozzle check pattern
+  canon-maint clean        [group]   print head cleaning          (~15s)
+  canon-maint deep-clean   [group]   deep cleaning                (~3 min)
+  canon-maint flush        [group]   ink flush / system cleaning  (~9 min, lots of ink)
+  canon-maint align                  print head alignment
+  canon-maint roller                 paper feed roller cleaning
+  canon-maint platen                 bottom plate cleaning (fold a sheet first)
+  canon-maint list                   what the server says it supports
+
+  group: all (default) | black | color
+
+Warnings
+  flush  uses a large amount of ink; Canon warns it can damage the head if the
+         tanks are not full. Check the tanks first.
+  platen needs a sheet folded in half lengthwise and loaded, crease facing you.
+
+Examples
+  canon-maint nozzle
+  canon-maint deep-clean black
+  CANON_QUEUE=Other_Queue canon-maint clean
+EOF
+}
+
+# map a group name to the IVEC ink group
+inkgroup() {
+    case "${1:-all}" in
+        all|"")   echo all ;;
+        black|k)  echo group1 ;;
+        color|c|colour) echo group2 ;;
+        *) die "unknown ink group '$1' (use: all, black, color)" ;;
+    esac
+}
+
+send() {   # send <command-line> <description>
+    local cmd="$1" desc="$2" tmp rc
+    tmp=$(mktemp "${TMPDIR:-/tmp}/canon-maint.XXXXXX") || die "mktemp failed"
+    printf '#CUPS-COMMAND\n%s\n' "$cmd" > "$tmp"
+    printf 'sending %s to %s\n' "$desc" "$CANON_QUEUE"
+    lp -h "$CANON_SERVER" -d "$CANON_QUEUE" -t "canon-maint: $desc" "$tmp"
+    rc=$?
+    rm -f "$tmp"
+    return $rc
+}
+
+[ $# -ge 1 ] || { usage; exit 2; }
+action="$1"; shift || true
+
+case "$action" in
+    -h|--help|help) usage ;;
+
+    status)
+        lpstat -h "$CANON_SERVER" -p "$CANON_QUEUE" 2>&1 | head -3
+        ;;
+
+    list)
+        printf 'server advertises (printer-commands):\n  '
+        ipptool -tv "ipp://${CANON_SERVER}/printers/${CANON_QUEUE}" \
+            get-printer-attributes.test 2>/dev/null \
+          | sed -n 's/.*printer-commands (1setOf keyword) = //p'
+        cat <<'EOF'
+
+this script also sends the extended IVEC commands, which the server accepts
+without advertising them:
+  com.canon.Cleaning    regular | deep | choke   [all|group1|group2]
+  com.canon.RollerCleaning  roller | platen
+  com.canon.TestPrint   nozzle_check | half_auto_registration | manual_registration | regi_check
+EOF
+        ;;
+
+    nozzle)     send "PrintSelfTestPage" "nozzle check" ;;
+    align)      send "PrintAlignmentPage" "print head alignment" ;;
+    roller)     send "com.canon.RollerCleaning roller" "roller cleaning" ;;
+    platen)     send "com.canon.RollerCleaning platen" "bottom plate cleaning" ;;
+
+    clean)      send "com.canon.Cleaning regular $(inkgroup "${1:-all}")" "cleaning" ;;
+    deep-clean) send "com.canon.Cleaning deep $(inkgroup "${1:-all}")" "deep cleaning" ;;
+
+    flush)
+        if [ "${CANON_YES:-}" != "1" ]; then
+            cat >&2 <<'WARN'
+Ink flush (system cleaning) consumes a large amount of ink. Canon's manual warns
+it can cause a failure if the ink tanks are not full. Check the tanks first.
+
+Re-run with:  CANON_YES=1 canon-maint flush
+WARN
+            exit 1
+        fi
+        send "com.canon.Cleaning choke $(inkgroup "${1:-all}")" "ink flush" ;;
+
+    *) die "unknown command '$action' (try: canon-maint help)" ;;
+esac
+
+rc=$?
+if [ $rc -ne 0 ]; then
+    die "lp failed (rc=$rc). Is ${CANON_SERVER} reachable? Check: canon-maint status"
+fi
+exit 0
