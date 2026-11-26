@@ -250,7 +250,12 @@ sudo python3 tools/fix_gutenprint_margins.py \
 sudo systemctl restart cups
 ```
 
-It backs up to `.orig-margins`. Confirm from a client with
+It backs up to `.orig-v2`. **Watch the regex**: 56 of the 96 PPD page sizes have
+labels containing spaces (`CD - 5 inch`, `B5 ISO`), so a `(\S+?)` key pattern
+silently skips them and they stay zero-margin — which is exactly the bug that
+keeps macOS generating phantom `.Borderless` options. Match `(\S+?)/([^:]*):`.
+The CD/DVD sizes are deliberately left at zero margins; printable discs really are
+edge-to-edge. Confirm from a client with
 `ipptool ... get-printer-attributes.test | grep media-col-database` — A4 should
 report `media-left-margin=340 media-bottom-margin=500 media-right-margin=330
 media-top-margin=304` (hundredths of a millimetre).

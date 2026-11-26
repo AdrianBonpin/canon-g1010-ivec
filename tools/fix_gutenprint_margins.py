@@ -1,51 +1,54 @@
 #!/usr/bin/env python3
-"""Replace Gutenprint's zero-margin ImageableArea with Canon's real printable box.
+"""Set real printable areas on every page size in a Gutenprint PPD.
 
-Gutenprint's G1000-series PPD declares 93 of 96 page sizes as "0 0 W H", i.e. the
-whole sheet is printable. The printer physically cannot do that outside the
-borderless sizes, so CUPS never shrinks content and edge content is clipped.
-
-Printable boxes come from Canon's own G1000-series PPD (data/g1010-tables.json),
-matched to Gutenprint's page sizes by sheet dimensions.
+v1 missed 56 sizes because their PPD labels contain spaces ("CD - 5 inch",
+"B5 ISO") and the regex used \\S+?. Those kept a full-sheet ImageableArea, so
+CUPS reported zero margins for them and macOS kept inventing .Borderless
+variants.
 """
 import json, re, shutil, sys
 
-ppd = sys.argv[1]
-tables = json.load(open(sys.argv[2]))
+ppd, tables_path = sys.argv[1], sys.argv[2]
+tables = json.load(open(tables_path))
 src = open(ppd).read()
+shutil.copy(ppd, ppd + '.orig-v2')
 
-# Canon sizes keyed by rounded sheet dimensions
 canon = {}
 for s in tables['sizes'].values():
-    if 'ia' not in s or s['key'].endswith('.FullBleed'):
-        continue
-    canon[(round(s['w']), round(s['h']))] = s
+    if 'ia' in s and not s['key'].endswith('.FullBleed'):
+        canon[(round(s['w']), round(s['h']))] = s['ia']
 
-shutil.copy(ppd, ppd + '.orig-margins')
+pages = {}
+for m in re.finditer(r'^\*PageSize (\S+?)/[^:]*:\s*"<</PageSize\[([0-9.]+) ([0-9.]+)\]', src, re.M):
+    pages[m.group(1)] = (float(m.group(2)), float(m.group(3)))
 
-changed, missed = [], []
-def fix(m):
-    key, l, b, r, t = m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4)), float(m.group(5))
-    w, h = round(r - l), round(t - b)
-    want = canon.get((w, h))
-    if not want:
-        # unknown size: fall back to the PPD's own *HWMargins insets
-        # (9.64 14.17 9.64 8.50), which is Canon's common minimum.
-        if (l, b) != (0.0, 0.0):
-            missed.append(f'{key} ({w}x{h}) already has margins, left alone')
-            return m.group(0)
-        missed.append(f'{key:18} {w}x{h}pt  default insets applied')
-        return (f'*ImageableArea {key}:'
-                f'"{l+9.64:.2f} {b+14.17:.2f} {r-9.64:.2f} {t-8.50:.2f}"')
-    nl, nb, nr, nt = want['ia']
-    changed.append(f'{key:18} {w}x{h}pt  {l:.2f},{b:.2f},{r:.2f},{t:.2f} -> {nl:.2f},{nb:.2f},{nr:.2f},{nt:.2f}')
-    return f'*ImageableArea {key}:"{nl:.2f} {nb:.2f} {nr:.2f} {nt:.2f}"'
+# key/label prefix may contain spaces and a colon only at the end of the label
+pat = re.compile(r'^\*ImageableArea (\S+?)/([^:]*):\s*"([0-9.]+) ([0-9.]+) ([0-9.]+) ([0-9.]+)"', re.M)
 
-out = re.sub(r'\*ImageableArea (\S+?):\s*"([0-9.]+) ([0-9.]+) ([0-9.]+) ([0-9.]+)"',
-             fix, src)
+changed, kept, skipped = [], 0, []
+def repl(m):
+    global kept
+    key, label = m.group(1), m.group(2)
+    l, b, r, t = [float(x) for x in m.groups()[2:]]
+    if key not in pages:
+        skipped.append(key); return m.group(0)
+    if key.startswith('CD'):          # printable discs, margins N/A
+        skipped.append(key); return m.group(0)
+    w, h = pages[key]
+    if not (l < 1 and b < 1 and r > w - 1 and t > h - 1):
+        kept += 1                     # already has real margins
+        return m.group(0)
+    ia = canon.get((round(w), round(h)))
+    if ia is None:                    # unknown size: PPD's own *HWMargins insets
+        nl, nb, nr, nt = l + 9.64, b + 14.17, r - 9.64, t - 8.50
+        src_tag = 'default'
+    else:
+        nl, nb, nr, nt = ia
+        src_tag = 'canon'
+    changed.append(f'{key:16} {round(w)}x{round(h)}  -> {nl:.2f} {nb:.2f} {nr:.2f} {nt:.2f}  [{src_tag}]')
+    return f'*ImageableArea {key}/{label}:"{nl:.2f} {nb:.2f} {nr:.2f} {nt:.2f}"'
+
+out = pat.sub(repl, src)
 open(ppd, 'w').write(out)
-print(f'updated {len(changed)} sizes, {len(missed)} unrecognised')
+print(f'updated {len(changed)}, already had margins {kept}, skipped {len(skipped)}')
 for c in changed: print('  ' + c)
-if missed and '-v' in sys.argv:
-    print('unrecognised (left alone):')
-    for m in missed: print('  ' + m)
