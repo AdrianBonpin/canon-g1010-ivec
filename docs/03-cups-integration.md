@@ -144,3 +144,40 @@ lpadmin -p Canon_G1010 -E \
 
 Check with `lpoptions -p Canon_G1010` — `printer-make-and-model` should show the Canon model,
 not `Generic PostScript Printer`.
+
+### Gotcha: CUPS 2.4 rejects your hostname (bare `400 Bad Request`)
+
+If `lpadmin -m everywhere` against the server fails with:
+
+```
+lpadmin: Unable to query printer: Bad Request
+```
+
+...and the server's `/var/log/cups/error_log` says:
+
+```
+E [...] [Client N] Request from "10.x.y.z" using invalid Host: field "server.example:631".
+```
+
+...the cause is CUPS 2.4+ validating the HTTP `Host:` header. If the name the client used
+(hostname, mDNS `.local`, Tailscale MagicDNS name, IP) is not listed as the server's own name,
+cupsd answers **400** to everything, including `Get-Printer-Attributes`. Discovery still works,
+so the printer looks present but every request fails — and clients report it as the printer
+being offline.
+
+Fix, in `/etc/cups/cupsd.conf`:
+
+```
+Port 631
+ServerAlias *
+```
+
+then `sudo systemctl restart cups`. Verify from the client:
+
+```sh
+ipptool -tv ipp://SERVER:631/printers/YOUR_QUEUE get-printer-attributes.test | head -3
+# expect: [PASS]  status-code = successful-ok
+```
+
+Listing individual names also works (`ServerAlias server server.local server.ts.net`), but on a
+Tailscale/LAN print server `*` is usually what you want.
