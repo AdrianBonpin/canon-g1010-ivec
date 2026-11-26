@@ -1,0 +1,146 @@
+# Wiring the maintenance suite into CUPS
+
+## The problem in one line
+
+Gutenprint's PPD for this printer contains:
+
+```
+*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"
+```
+
+...and **no `application/vnd.cups-command` filter at all**. So when you press *Clean Print
+Heads* in the CUPS web UI, or `lp` a `#CUPS-COMMAND` file, there is nothing to handle
+`application/vnd.cups-command`. The job is accepted, does nothing, and disappears.
+
+That is the whole reason the maintenance suite "isn't supported" on Linux. It was never
+wired up — it is not a protocol problem. Gutenprint only ever implemented the raster side
+for Canon, and `commandtocanon` (when present) sends BJL text that this firmware ignores.
+
+## The fix: keep Gutenprint, add canon-ivec's command filter
+
+The printer needs different things for different jobs, and one PPD can do both:
+
+| Job type | MIME type | Filter | Why |
+|---|---|---|---|
+| printing | `application/vnd.cups-raster` | `rastertogutenprint.5.3` | only Gutenprint emits BJRaster3 |
+| maintenance | `application/vnd.cups-command` | `cmdtocanonivec` | only IVEC reaches the firmware |
+
+`tools/augment_gutenprint_ppd.py` edits the existing PPD in place:
+
+```sh
+sudo python3 tools/augment_gutenprint_ppd.py /etc/cups/ppd/YOUR_QUEUE.ppd
+sudo systemctl restart cups
+```
+
+It backs up to `.orig-gutenprint` and adds:
+
+```
+*cupsFilter: "application/vnd.cups-command 0 cmdtocanonivec"
+*cupsCommands: "Clean PrintSelfTestPage PrintAlignmentPage"
+*cnivecProtocol: "1"
+*cnivecMaintStyle: "ivec"
+*cnivecMaintDateTime: "False"
+*cnivecMaintHostEnv: "False"
+*cnivecMaint Cleaning.regular: "all,group1,group2"
+*cnivecMaint Cleaning.deep: "all,group1,group2"
+*cnivecMaint Cleaning.choke: "all,group1,group2"
+*cnivecMaint RollerCleaning.roller: ""
+*cnivecMaint RollerCleaning.platen: ""
+*cnivecMaint TestPrint.nozzle_check: ""
+*cnivecMaint TestPrint.half_auto_registration: ""
+*cnivecMaint TestPrint.manual_registration: ""
+*cnivecMaint TestPrint.regi_check: ""
+```
+
+Requirements: `canon-universal-driver` built and installed, so that
+`/usr/lib/cups/filter/cmdtocanonivec` exists.
+
+```sh
+git clone https://github.com/noble6/canon-universal-driver
+cd canon-universal-driver
+# on Debian/Ubuntu you need these before `make` will link:
+#   build-essential libcups2-dev libusb-1.0-0-dev cups cups-filters ghostscript
+# and pkg-config, or pass the flags by hand:
+make CFLAGS="-O2 -g -Wall -Wextra -Wno-format-truncation -I/usr/include/libusb-1.0" \
+     LDLIBS="-lcups -lusb-1.0"
+sudo make install CFLAGS="-O2 -I/usr/include/libusb-1.0" LDLIBS="-lcups -lusb-1.0"
+```
+
+(Without `pkg-config` installed the Makefile silently links nothing, and you get
+`undefined reference to cupsGetOption` etc.)
+
+## What the filter is fed
+
+`cmdtocanonivec` reads CUPS command files: one command per line, after a `#CUPS-COMMAND`
+header. Standard CUPS commands map to IVEC as follows:
+
+| Command file line | IVEC emitted |
+|---|---|
+| `Clean` / `Clean all` | `Cleaning` / `regular` / `all` |
+| `PrintSelfTestPage` | `TestPrint` / `nozzle_check` |
+| `PrintAlignmentPage` | `TestPrint` / `half_auto_registration` |
+| `com.canon.Cleaning regular all` | `Cleaning` / `regular` / `all` |
+| `com.canon.Cleaning deep all` | `Cleaning` / `deep` / `all` |
+| `com.canon.Cleaning choke all` | `Cleaning` / `choke` / `all` |
+| `com.canon.Cleaning deep group1` | `Cleaning` / `deep` / `group1` (black) |
+| `com.canon.RollerCleaning roller` | `RollerCleaning` / `roller` |
+| `com.canon.RollerCleaning platen` | `RollerCleaning` / `platen` |
+| anything not in the capability list | rejected, exit 1 |
+
+All of them come out with `servicetype="maintenance"` and jobID `00000002`, which is what
+this printer requires.
+
+From the shell:
+
+```sh
+printf '#CUPS-COMMAND\ncom.canon.Cleaning deep all\n' > /tmp/deep.utl
+lp -d YOUR_QUEUE /tmp/deep.utl
+```
+
+`canonctl` from `canon-universal-driver` wraps exactly this. It prints a warning —
+*"does not use the IVEC open driver; the command may be ignored"* — because it inspects the
+device URI scheme. On this printer the standard `usb://` queue is what you want, so the
+warning is a false positive and can be ignored.
+
+## Why not use the IVEC queue for printing too?
+
+Because it cannot print on this model. `canon-universal-driver` renders PWG Raster; the
+G1010 wants BJRaster3 and silently drops PWG. Verified: the queue reports success, the
+printer never leaves `idle`, no page appears. See
+[`01-protocol-findings.md`](01-protocol-findings.md) finding 3.
+
+## Better defaults
+
+Gutenprint's default `StpColorCorrection` is `None`. For accuracy:
+
+```sh
+sudo lpadmin -p YOUR_QUEUE -o StpColorCorrection=Accurate
+```
+
+Worth knowing while tuning:
+
+| Option | Values | Note |
+|---|---|---|
+| `StpColorCorrection` | `None`, `Accurate`, `Bright`, `Hue`, … | `Accurate` = colourimetric, best default |
+| `StpiShrinkOutput` | `Shrink`, `Crop`, `Expand` | keep `Shrink` so nothing is clipped |
+| `StpColorPrecision` | `Normal`, `Best` | `Normal` is 8 bits/colour; the printer dithered at 600dpi anyway |
+| `StpFullBleed` | `False`, `True` | borderless, needs a borderless page size |
+| `MediaType` | Plain, Photo Plus Glossy II, … | **this one matters most for ink density** |
+| `Resolution` | `Automatic`, `600dpi HIGH`, `…PHOTO HIGHEST…` | the `PHOTO` modes are the photo-print modes |
+
+## If you drive the printer from a Mac over IPP
+
+A macOS queue pointing at this CUPS server should use **IPP Everywhere**, not a Generic
+PostScript PPD — otherwise the Mac rasterises to PostScript with a generic driver and the
+server has to convert again, and the Mac's print dialog gets none of the real media or
+quality options.
+
+```sh
+# on the Mac
+lpadmin -p Canon_G1010 -E \
+  -v ipp://SERVER:631/printers/YOUR_QUEUE \
+  -m everywhere
+```
+
+Check with `lpoptions -p Canon_G1010` — `printer-make-and-model` should show the Canon model,
+not `Generic PostScript Printer`.

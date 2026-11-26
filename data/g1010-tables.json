@@ -1,0 +1,514 @@
+{
+ "sizes": {
+  "Letter": {
+   "key": "Letter",
+   "label": "US Letter",
+   "w": 612.0,
+   "h": 792.0,
+   "ia": [
+    18.14,
+    14.17,
+    594.14,
+    783.5
+   ],
+   "print": [
+    4800,
+    6411
+   ]
+  },
+  "Letter.FullBleed": {
+   "key": "Letter.FullBleed",
+   "label": "US Letter (borderless)",
+   "w": 612.0,
+   "h": 792.0,
+   "ia": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ],
+   "print": [
+    5100,
+    6600
+   ]
+  },
+  "Legal": {
+   "key": "Legal",
+   "label": "US Legal",
+   "w": 612.0,
+   "h": 1008.0,
+   "ia": [
+    18.14,
+    14.17,
+    594.14,
+    999.5
+   ],
+   "print": [
+    4800,
+    8211
+   ]
+  },
+  "A5": {
+   "key": "A5",
+   "label": "A5",
+   "w": 419.53,
+   "h": 595.28,
+   "ia": [
+    9.64,
+    14.17,
+    409.89,
+    586.77
+   ],
+   "print": [
+    3335,
+    4772
+   ]
+  },
+  "A4": {
+   "key": "A4",
+   "label": "A4",
+   "w": 595.28,
+   "h": 841.89,
+   "ia": [
+    9.64,
+    14.17,
+    585.64,
+    833.39
+   ],
+   "print": [
+    4800,
+    6827
+   ]
+  },
+  "A4.FullBleed": {
+   "key": "A4.FullBleed",
+   "label": "A4 (borderless)",
+   "w": 595.28,
+   "h": 841.89,
+   "ia": [
+    0.0,
+    0.0,
+    595.28,
+    841.89
+   ],
+   "print": [
+    4961,
+    7016
+   ]
+  },
+  "B5": {
+   "key": "B5",
+   "label": "JIS B5",
+   "w": 515.91,
+   "h": 728.5,
+   "ia": [
+    9.64,
+    14.17,
+    506.27,
+    720.0
+   ],
+   "print": [
+    4139,
+    5882
+   ]
+  },
+  "4x6": {
+   "key": "4x6",
+   "label": "4 x 6",
+   "w": 288.0,
+   "h": 432.0,
+   "ia": [
+    9.64,
+    14.17,
+    278.36,
+    423.5
+   ],
+   "print": [
+    2239,
+    3411
+   ]
+  },
+  "4x6.FullBleed": {
+   "key": "4x6.FullBleed",
+   "label": "4 x 6 (borderless)",
+   "w": 288.0,
+   "h": 432.0,
+   "ia": [
+    0.0,
+    0.0,
+    288.0,
+    432.0
+   ],
+   "print": [
+    2400,
+    3600
+   ]
+  },
+  "5x7": {
+   "key": "5x7",
+   "label": "5 x 7",
+   "w": 360.0,
+   "h": 504.0,
+   "ia": [
+    9.64,
+    14.17,
+    350.36,
+    495.5
+   ],
+   "print": [
+    2839,
+    4011
+   ]
+  },
+  "5x7.FullBleed": {
+   "key": "5x7.FullBleed",
+   "label": "5 x 7 (borderless)",
+   "w": 360.0,
+   "h": 504.0,
+   "ia": [
+    0.0,
+    0.0,
+    360.0,
+    504.0
+   ],
+   "print": [
+    3000,
+    4200
+   ]
+  },
+  "8x10": {
+   "key": "8x10",
+   "label": "8 x 10",
+   "w": 576.0,
+   "h": 720.0,
+   "ia": [
+    9.64,
+    14.17,
+    566.36,
+    711.5
+   ],
+   "print": [
+    4639,
+    5811
+   ]
+  },
+  "8x10.FullBleed": {
+   "key": "8x10.FullBleed",
+   "label": "8 x 10 (borderless)",
+   "w": 576.0,
+   "h": 720.0,
+   "ia": [
+    0.0,
+    0.0,
+    576.0,
+    720.0
+   ],
+   "print": [
+    4800,
+    6000
+   ]
+  },
+  "89x127mm": {
+   "key": "89x127mm",
+   "label": "L",
+   "w": 252.28,
+   "h": 360.0,
+   "ia": [
+    9.64,
+    14.17,
+    242.65,
+    351.5
+   ],
+   "print": [
+    1942,
+    2811
+   ]
+  },
+  "89x127mm.FullBleed": {
+   "key": "89x127mm.FullBleed",
+   "label": "L (borderless)",
+   "w": 252.28,
+   "h": 360.0,
+   "ia": [
+    0.0,
+    0.0,
+    252.28,
+    360.0
+   ],
+   "print": [
+    2102,
+    3000
+   ]
+  },
+  "127x127mm": {
+   "key": "127x127mm",
+   "label": "Square 5\"x5\" 13x13cm",
+   "w": 360.0,
+   "h": 360.0,
+   "ia": [
+    17.01,
+    17.01,
+    342.99,
+    342.99
+   ],
+   "print": [
+    2716,
+    2716
+   ]
+  },
+  "127x127mm.FullBleed": {
+   "key": "127x127mm.FullBleed",
+   "label": "Square 5\"x5\" (borderless)",
+   "w": 360.0,
+   "h": 360.0,
+   "ia": [
+    0.0,
+    0.0,
+    360.0,
+    360.0
+   ],
+   "print": [
+    3000,
+    3000
+   ]
+  },
+  "Postcard": {
+   "key": "Postcard",
+   "label": "Postcard",
+   "w": 283.46,
+   "h": 419.53,
+   "ia": [
+    9.64,
+    14.17,
+    273.83,
+    411.02
+   ],
+   "print": [
+    2202,
+    3307
+   ]
+  },
+  "Postcard.FullBleed": {
+   "key": "Postcard.FullBleed",
+   "label": "Postcard (borderless)",
+   "w": 283.46,
+   "h": 419.53,
+   "ia": [
+    0.0,
+    0.0,
+    283.46,
+    419.53
+   ],
+   "print": [
+    2362,
+    3496
+   ]
+  },
+  "DoublePostcard": {
+   "key": "DoublePostcard",
+   "label": "Postcard Double",
+   "w": 566.93,
+   "h": 419.53,
+   "ia": [
+    9.64,
+    14.17,
+    557.29,
+    411.02
+   ],
+   "print": [
+    4564,
+    3307
+   ]
+  },
+  "Env10": {
+   "key": "Env10",
+   "label": "Envelope #10",
+   "w": 296.99,
+   "h": 684.0,
+   "ia": [
+    9.64,
+    82.2,
+    287.35,
+    661.32
+   ],
+   "print": [
+    2314,
+    4826
+   ]
+  },
+  "EnvDL": {
+   "key": "EnvDL",
+   "label": "Envelope DL",
+   "w": 311.81,
+   "h": 623.62,
+   "ia": [
+    9.64,
+    82.2,
+    302.17,
+    600.94
+   ],
+   "print": [
+    2438,
+    4323
+   ]
+  },
+  "EnvChou3": {
+   "key": "EnvChou3",
+   "label": "Envelope Choukei 3",
+   "w": 340.16,
+   "h": 666.14,
+   "ia": [
+    9.64,
+    14.17,
+    330.52,
+    643.46
+   ],
+   "print": [
+    2674,
+    5244
+   ]
+  },
+  "EnvChou4": {
+   "key": "EnvChou4",
+   "label": "Envelope Choukei 4",
+   "w": 255.12,
+   "h": 581.1,
+   "ia": [
+    9.64,
+    14.17,
+    245.48,
+    558.43
+   ],
+   "print": [
+    1965,
+    4536
+   ]
+  },
+  "EnvYou4": {
+   "key": "EnvYou4",
+   "label": "Envelope You4",
+   "w": 297.64,
+   "h": 666.14,
+   "ia": [
+    9.64,
+    82.2,
+    288.0,
+    643.46
+   ],
+   "print": [
+    2320,
+    4677
+   ]
+  },
+  "98x190mm": {
+   "key": "98x190mm",
+   "label": "Envelope You6",
+   "w": 277.8,
+   "h": 538.58,
+   "ia": [
+    9.64,
+    82.2,
+    268.16,
+    515.91
+   ],
+   "print": [
+    2154,
+    3614
+   ]
+  },
+  "55x91mm": {
+   "key": "55x91mm",
+   "label": "Card",
+   "w": 155.91,
+   "h": 257.95,
+   "ia": [
+    9.64,
+    14.17,
+    146.27,
+    249.45
+   ],
+   "print": [
+    1139,
+    1961
+   ]
+  },
+  "55x91mm.FullBleed": {
+   "key": "55x91mm.FullBleed",
+   "label": "Card (borderless)",
+   "w": 155.91,
+   "h": 257.95,
+   "ia": [
+    0.0,
+    0.0,
+    155.91,
+    257.95
+   ],
+   "print": [
+    1299,
+    2150
+   ]
+  }
+ },
+ "media": [
+  {
+   "code": 0,
+   "name": "Plain Paper"
+  },
+  {
+   "code": 50,
+   "name": "Photo Paper Plus Glossy II"
+  },
+  {
+   "code": 63,
+   "name": "Photo Paper Pro Luster"
+  },
+  {
+   "code": 42,
+   "name": "Photo Paper Plus Semi-gloss"
+  },
+  {
+   "code": 68,
+   "name": "Glossy Photo Paper"
+  },
+  {
+   "code": 28,
+   "name": "Matte Photo Paper"
+  },
+  {
+   "code": 8,
+   "name": "Envelope"
+  },
+  {
+   "code": 70,
+   "name": "Ink Jet Hagaki (A)"
+  },
+  {
+   "code": 27,
+   "name": "Ink Jet Hagaki"
+  },
+  {
+   "code": 71,
+   "name": "Hagaki K (A)"
+  },
+  {
+   "code": 54,
+   "name": "Hagaki K"
+  },
+  {
+   "code": 72,
+   "name": "Hagaki (A)"
+  },
+  {
+   "code": 7,
+   "name": "Hagaki"
+  },
+  {
+   "code": 16,
+   "name": "High Resolution Paper"
+  },
+  {
+   "code": 36,
+   "name": "Other Photo Paper"
+  }
+ ]
+}

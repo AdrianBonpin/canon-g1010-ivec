@@ -1,0 +1,32 @@
+diff --git a/src/ivec/ivec.c b/src/ivec/ivec.c
+index 52d4e8a..f969548 100644
+--- a/src/ivec/ivec.c
++++ b/src/ivec/ivec.c
+@@ -169,7 +169,7 @@ int ivec_maintenance(FILE *f, int datetime, int host_env, const char *uuid, cons
+ 
+ int ivec_maintenance_bjl(ivec_job_t *job, const char *command) {
+     FILE *f = job->out;
+-    char body[128];
++    char body[256];
+ 
+     /* framed like the model's print jobs, minus the V1 clock job */
+     if (job->protocol == 1)
+@@ -181,5 +181,18 @@ int ivec_maintenance_bjl(ivec_job_t *job, const char *command) {
+     close_cmd(f);
+     snprintf(body, sizeof(body), "%s\n", command);
+     bjl(f, body);
++
++    /*
++     * Leave BJL control mode again before ending the job.  Sending EndJob
++     * straight after the BJL block leaves the printer wedged in ijmode=1: it
++     * then reports status "processing" indefinitely with the job parked, and
++     * CancelJob is not delivered either -- the only recovery is a USB port
++     * reset.  Canon's own driver pairs the two shifts (cijJobManagerModeShift_1
++     * and cijJobManagerModeShift_2) for the same reason.
++     */
++    op(f, 1, "VendorCmd", job->job_id);
++    fputs("<vcn:ijoperation>ModeShift</vcn:ijoperation><vcn:ijmode>2</vcn:ijmode>", f);
++    close_cmd(f);
++
+     return ivec_end_job(job);
+ }

@@ -1,0 +1,649 @@
+{
+ "id": "canong1010",
+ "model": "G1010 series",
+ "nickname": "Canon G1010 series",
+ "device_id": "MFG:Canon;CMD:BJRaster3,IVEC;MDL:G1010 series;CLS:PRINTER;DES:Canon G1010 series;VER:1.050;STA:30;PSE:<redacted>;CID:CA_BJR523_IJP;",
+ "protocol": 1,
+ "datetime": false,
+ "mono_only": false,
+ "default_gray": false,
+ "color": true,
+ "duplex": false,
+ "optimization": false,
+ "resolution": 600,
+ "default_size": "A4",
+ "default_media": "plain",
+ "quality": {
+  "levels": [
+   "auto",
+   "best",
+   "normal",
+   "fast_draft"
+  ],
+  "draft_res": 300,
+  "draft_media": [
+   "stationery"
+  ]
+ },
+ "maint_style": "ivec",
+ "maint_datetime": false,
+ "maint_hostenv": false,
+ "maint": {
+  "Cleaning": {
+   "regular": [
+    "all",
+    "group1",
+    "group2"
+   ],
+   "deep": [
+    "all",
+    "group1",
+    "group2"
+   ],
+   "choke": [
+    "all",
+    "group1",
+    "group2"
+   ]
+  },
+  "RollerCleaning": {
+   "roller": [],
+   "platen": []
+  },
+  "TestPrint": {
+   "nozzle_check": [],
+   "half_auto_registration": [],
+   "manual_registration": [],
+   "regi_check": []
+  }
+ },
+ "sizes": [
+  {
+   "name": "Letter",
+   "text": "US Letter",
+   "w": 612.0,
+   "h": 792.0,
+   "ia": [
+    18.14,
+    14.17,
+    594.14,
+    783.5
+   ],
+   "print": [
+    4800,
+    6411
+   ],
+   "pwg": "na_letter_8.5x11in"
+  },
+  {
+   "name": "Letter.bl",
+   "text": "US Letter (borderless)",
+   "w": 612.0,
+   "h": 792.0,
+   "ia": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ],
+   "print": [
+    5232,
+    6765
+   ],
+   "pwg": "na_letter_8.5x11in",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "legal",
+   "text": "US Legal",
+   "w": 612.0,
+   "h": 1008.0,
+   "ia": [
+    18.14,
+    14.17,
+    594.14,
+    999.5
+   ],
+   "print": [
+    4800,
+    8211
+   ],
+   "pwg": "na_legal_8.5x14in"
+  },
+  {
+   "name": "A5",
+   "text": "A5",
+   "w": 419.53,
+   "h": 595.28,
+   "ia": [
+    9.64,
+    14.17,
+    409.89,
+    586.77
+   ],
+   "print": [
+    3335,
+    4772
+   ],
+   "pwg": "iso_a5_148x210mm"
+  },
+  {
+   "name": "A4",
+   "text": "A4",
+   "w": 595.28,
+   "h": 841.89,
+   "ia": [
+    9.64,
+    14.17,
+    585.64,
+    833.39
+   ],
+   "print": [
+    4800,
+    6827
+   ],
+   "pwg": "iso_a4_210x297mm"
+  },
+  {
+   "name": "A4.bl",
+   "text": "A4 (borderless)",
+   "w": 595.28,
+   "h": 841.89,
+   "ia": [
+    0.0,
+    0.0,
+    595.28,
+    841.89
+   ],
+   "print": [
+    5093,
+    7181
+   ],
+   "pwg": "iso_a4_210x297mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "B5",
+   "text": "JIS B5",
+   "w": 515.91,
+   "h": 728.5,
+   "ia": [
+    9.64,
+    14.17,
+    506.27,
+    720.0
+   ],
+   "print": [
+    4139,
+    5882
+   ],
+   "pwg": "jis_b5_182x257mm"
+  },
+  {
+   "name": "4x6",
+   "text": "4 x 6",
+   "w": 288.0,
+   "h": 432.0,
+   "ia": [
+    9.64,
+    14.17,
+    278.36,
+    423.5
+   ],
+   "print": [
+    2239,
+    3411
+   ],
+   "pwg": "na_index-4x6_4x6in"
+  },
+  {
+   "name": "4x6.bl",
+   "text": "4 x 6 (borderless)",
+   "w": 288.0,
+   "h": 432.0,
+   "ia": [
+    0.0,
+    0.0,
+    288.0,
+    432.0
+   ],
+   "print": [
+    2532,
+    3765
+   ],
+   "pwg": "na_index-4x6_4x6in",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "5x7in",
+   "text": "5 x 7",
+   "w": 360.0,
+   "h": 504.0,
+   "ia": [
+    9.64,
+    14.17,
+    350.36,
+    495.5
+   ],
+   "print": [
+    2839,
+    4011
+   ],
+   "pwg": "na_5x7_5x7in"
+  },
+  {
+   "name": "5x7in.bl",
+   "text": "5 x 7 (borderless)",
+   "w": 360.0,
+   "h": 504.0,
+   "ia": [
+    0.0,
+    0.0,
+    360.0,
+    504.0
+   ],
+   "print": [
+    3132,
+    4365
+   ],
+   "pwg": "na_5x7_5x7in",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "8x10",
+   "text": "8 x 10",
+   "w": 576.0,
+   "h": 720.0,
+   "ia": [
+    9.64,
+    14.17,
+    566.36,
+    711.5
+   ],
+   "print": [
+    4639,
+    5811
+   ],
+   "pwg": "custom_canon_203x254mm"
+  },
+  {
+   "name": "8x10.bl",
+   "text": "8 x 10 (borderless)",
+   "w": 576.0,
+   "h": 720.0,
+   "ia": [
+    0.0,
+    0.0,
+    576.0,
+    720.0
+   ],
+   "print": [
+    4932,
+    6165
+   ],
+   "pwg": "custom_canon_203x254mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "l",
+   "text": "L",
+   "w": 252.28,
+   "h": 360.0,
+   "ia": [
+    9.64,
+    14.17,
+    242.65,
+    351.5
+   ],
+   "print": [
+    1942,
+    2811
+   ],
+   "pwg": "custom_canon_89x127mm"
+  },
+  {
+   "name": "l.bl",
+   "text": "L (borderless)",
+   "w": 252.28,
+   "h": 360.0,
+   "ia": [
+    0.0,
+    0.0,
+    252.28,
+    360.0
+   ],
+   "print": [
+    2234,
+    3165
+   ],
+   "pwg": "custom_canon_89x127mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "square127",
+   "text": "Square 5\"x5\" 13x13cm",
+   "w": 360.0,
+   "h": 360.0,
+   "ia": [
+    17.01,
+    17.01,
+    342.99,
+    342.99
+   ],
+   "print": [
+    2716,
+    2716
+   ],
+   "pwg": "custom_canon_127x127mm"
+  },
+  {
+   "name": "square127.bl",
+   "text": "Square 5\"x5\" (borderless)",
+   "w": 360.0,
+   "h": 360.0,
+   "ia": [
+    0.0,
+    0.0,
+    360.0,
+    360.0
+   ],
+   "print": [
+    3132,
+    3165
+   ],
+   "pwg": "custom_canon_127x127mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "Postcard",
+   "text": "Postcard",
+   "w": 283.46,
+   "h": 419.53,
+   "ia": [
+    9.64,
+    14.17,
+    273.83,
+    411.02
+   ],
+   "print": [
+    2202,
+    3307
+   ],
+   "pwg": "jpn_hagaki_100x148mm"
+  },
+  {
+   "name": "Postcard.bl",
+   "text": "Postcard (borderless)",
+   "w": 283.46,
+   "h": 419.53,
+   "ia": [
+    0.0,
+    0.0,
+    283.46,
+    419.53
+   ],
+   "print": [
+    2494,
+    3661
+   ],
+   "pwg": "jpn_hagaki_100x148mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  },
+  {
+   "name": "doublepostcard",
+   "text": "Postcard Double",
+   "w": 566.93,
+   "h": 419.53,
+   "ia": [
+    9.64,
+    14.17,
+    557.29,
+    411.02
+   ],
+   "print": [
+    4564,
+    3307
+   ],
+   "pwg": "jpn_hagaki_200x148mm"
+  },
+  {
+   "name": "envelop10p",
+   "text": "Envelope #10",
+   "w": 296.99,
+   "h": 684.0,
+   "ia": [
+    9.64,
+    82.2,
+    287.35,
+    661.32
+   ],
+   "print": [
+    2314,
+    4826
+   ],
+   "pwg": "na_number-10_4.125x9.5in"
+  },
+  {
+   "name": "envelopdlp",
+   "text": "Envelope DL",
+   "w": 311.81,
+   "h": 623.62,
+   "ia": [
+    9.64,
+    82.2,
+    302.17,
+    600.94
+   ],
+   "print": [
+    2438,
+    4323
+   ],
+   "pwg": "iso_dl_110x220mm"
+  },
+  {
+   "name": "envchou3",
+   "text": "Envelope Choukei 3",
+   "w": 340.16,
+   "h": 666.14,
+   "ia": [
+    9.64,
+    14.17,
+    330.52,
+    643.46
+   ],
+   "print": [
+    2674,
+    5244
+   ],
+   "pwg": "custom_canon_120x235mm"
+  },
+  {
+   "name": "envchou4",
+   "text": "Envelope Choukei 4",
+   "w": 255.12,
+   "h": 581.1,
+   "ia": [
+    9.64,
+    14.17,
+    245.48,
+    558.43
+   ],
+   "print": [
+    1965,
+    4536
+   ],
+   "pwg": "custom_canon_90x205mm"
+  },
+  {
+   "name": "envyou4",
+   "text": "Envelope You4",
+   "w": 297.64,
+   "h": 666.14,
+   "ia": [
+    9.64,
+    82.2,
+    288.0,
+    643.46
+   ],
+   "print": [
+    2320,
+    4677
+   ],
+   "pwg": "custom_canon_105x235mm"
+  },
+  {
+   "name": "98x190mm",
+   "text": "Envelope You6",
+   "w": 277.8,
+   "h": 538.58,
+   "ia": [
+    9.64,
+    82.2,
+    268.16,
+    515.91
+   ],
+   "print": [
+    2154,
+    3614
+   ],
+   "pwg": "custom_canon_98x190mm"
+  },
+  {
+   "name": "55x91mm",
+   "text": "Card",
+   "w": 155.91,
+   "h": 257.95,
+   "ia": [
+    9.64,
+    14.17,
+    146.27,
+    249.45
+   ],
+   "print": [
+    1139,
+    1961
+   ],
+   "pwg": "custom_canon_55x91mm"
+  },
+  {
+   "name": "55x91mm.bl",
+   "text": "Card (borderless)",
+   "w": 155.91,
+   "h": 257.95,
+   "ia": [
+    0.0,
+    0.0,
+    155.91,
+    257.95
+   ],
+   "print": [
+    1431,
+    2315
+   ],
+   "pwg": "custom_canon_55x91mm",
+   "overhang": [
+    200,
+    280,
+    500,
+    280
+   ]
+  }
+ ],
+ "media": [
+  {
+   "name": "plain",
+   "text": "Plain Paper",
+   "ivec": "stationery"
+  },
+  {
+   "name": "glossygold",
+   "text": "Photo Paper Plus Glossy II",
+   "ivec": "custom-media-type-canon-3"
+  },
+  {
+   "name": "luster",
+   "text": "Photo Paper Pro Luster",
+   "ivec": "custom-media-type-canon-17"
+  },
+  {
+   "name": "semigloss",
+   "text": "Photo Paper Plus Semi-gloss",
+   "ivec": "custom-media-type-canon-6"
+  },
+  {
+   "name": "glossypaper",
+   "text": "Glossy Photo Paper",
+   "ivec": "custom-media-type-canon-14"
+  },
+  {
+   "name": "matte",
+   "text": "Matte Photo Paper",
+   "ivec": "custom-media-type-canon-15"
+  },
+  {
+   "name": "photopaper",
+   "text": "Other Photo Paper",
+   "ivec": "photographic"
+  },
+  {
+   "name": "envelope",
+   "text": "Envelope",
+   "ivec": "custom-media-type-canon-18"
+  },
+  {
+   "name": "ijpostcard",
+   "text": "Ink Jet Hagaki",
+   "ivec": "custom-media-type-canon-11"
+  },
+  {
+   "name": "postcard",
+   "text": "Hagaki",
+   "ivec": "custom-media-type-canon-12"
+  },
+  {
+   "name": "highres",
+   "text": "High Resolution Paper",
+   "ivec": "custom-media-type-canon-9"
+  }
+ ]
+}
