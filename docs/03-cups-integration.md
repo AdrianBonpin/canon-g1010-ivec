@@ -181,3 +181,48 @@ ipptool -tv ipp://SERVER:631/printers/YOUR_QUEUE get-printer-attributes.test | h
 
 Listing individual names also works (`ServerAlias server server.local server.ts.net`), but on a
 Tailscale/LAN print server `*` is usually what you want.
+
+### Verified working configuration
+
+Tested end to end: macOS client → CUPS server → Gutenprint → G1010.
+
+Server (`/etc/cups/cupsd.conf`):
+
+```
+Port 631
+ServerAlias *
+Browsing On
+BrowseLocalProtocols dnssd
+```
+
+Server queue (Gutenprint PPD, raster left alone, IVEC bolted on by
+`tools/augment_gutenprint_ppd.py`):
+
+```
+*cupsFilter:          "application/vnd.cups-raster 100 rastertogutenprint.5.3"
+*cupsFilter:          "application/vnd.cups-command 0 cmdtocanonivec"
+*cupsCommands:        "Clean PrintSelfTestPage PrintAlignmentPage"
+*DefaultStpColorCorrection: Accurate
+```
+
+Client (macOS), driverless:
+
+```sh
+sudo lpadmin -p Canon_G1010 -E \
+  -v ipp://SERVER:631/printers/YOUR_QUEUE \
+  -m everywhere
+```
+
+Resulting client PPD is `ippeve.ppd`, i.e. generated from the server's IPP
+attributes, with `application/pdf ... 0 -` passthrough. The Mac sends PDF and the
+server does all the rendering — which is what you want, because Gutenprint on the
+server is the only thing that can produce this printer's raster format.
+
+**Use IPP option names on an everywhere queue.** `-o PageSize=A4` silently does
+nothing; it is `-o media=iso_a4_210x297mm`, `-o media=na_legal_8.5x14in`,
+`-o media=na_index-4x6_4x6in`. Same for
+`-o print-quality=5` (High) and `-o print-color-mode=monochrome`.
+
+Note that an everywhere client gets no maintenance commands — there is no PPD to carry
+`*cupsCommands`. Run maintenance on the server (`canonctl <cmd> QUEUE` or `sudo g1010 <cmd>`);
+it is the server's queue that owns the printer.
