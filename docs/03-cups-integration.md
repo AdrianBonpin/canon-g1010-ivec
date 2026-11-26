@@ -226,3 +226,34 @@ nothing; it is `-o media=iso_a4_210x297mm`, `-o media=na_legal_8.5x14in`,
 Note that an everywhere client gets no maintenance commands — there is no PPD to carry
 `*cupsCommands`. Run maintenance on the server (`canonctl <cmd> QUEUE` or `sudo g1010 <cmd>`);
 it is the server's queue that owns the printer.
+
+## Gutenprint declares the whole sheet printable (and it isn't)
+
+Gutenprint's PPD for this printer gives **93 of 96** page sizes an
+`*ImageableArea` of `0 0 <width> <height>` — it claims the printer can put ink
+on the very edge of every sheet.
+
+It cannot. Canon's own PPD gives A4 an imageable box of
+`9.64 14.17 585.64 833.39` (3.4 mm sides, 5 mm bottom, 3 mm top), and Legal
+`18.14 14.17 594.14 999.50`. So CUPS believes there is nothing to avoid: it never
+shrinks content to fit, and anything within ~3–5 mm of the edge is silently clipped
+by the printer. This shows up as lost footers, cut-off borders, and photos with an
+uneven white edge that varies between jobs.
+
+`tools/fix_gutenprint_margins.py` replaces those boxes with Canon's real ones,
+matched by sheet dimensions, and applies the PPD's own `*HWMargins` insets
+(`9.64 14.17 9.64 8.50`) to sizes Canon does not list:
+
+```sh
+sudo python3 tools/fix_gutenprint_margins.py \
+    /etc/cups/ppd/YOUR_QUEUE.ppd data/g1010-tables.json
+sudo systemctl restart cups
+```
+
+It backs up to `.orig-margins`. Confirm from a client with
+`ipptool ... get-printer-attributes.test | grep media-col-database` — A4 should
+report `media-left-margin=340 media-bottom-margin=500 media-right-margin=330
+media-top-margin=304` (hundredths of a millimetre).
+
+With real margins in place and `StpiShrinkOutput=Shrink` (the default) CUPS now
+scales content down to fit instead of letting the printer clip it.
