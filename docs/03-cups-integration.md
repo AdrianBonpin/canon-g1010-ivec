@@ -257,3 +257,65 @@ media-top-margin=304` (hundredths of a millimetre).
 
 With real margins in place and `StpiShrinkOutput=Shrink` (the default) CUPS now
 scales content down to fit instead of letting the printer clip it.
+
+## Print quality was a no-op from network clients
+
+Measured on the stock Gutenprint PPD, capturing what CUPS actually spooled for an
+A5 page:
+
+| Job option | Spooled output |
+|---|---|
+| *(default)* | 466 KB |
+| `print-quality=3` (draft) | **116 KB** — worked |
+| `print-quality=4` (normal) | 466 KB — worked |
+| `print-quality=5` (**high**) | 466 KB — **identical to normal, did nothing** |
+| `Resolution=300dpi` | 117 KB — worked |
+| `Resolution=603x600dpi` (photo) | **1,424 KB** — worked |
+
+The Gutenprint PPD contains no `*cupsPrintQuality` option, so CUPS synthesises
+`print-quality-supported = normal,high` and only "draft" happens to resolve. A
+macOS/iOS client, which exposes nothing but that enum, therefore has no working
+way to raise quality — "High" is decorative.
+
+`tools/fix_print_quality.py` adds the ladder explicitly:
+
+```
+*OpenUI *cupsPrintQuality/Print Quality: PickOne
+*OrderDependency: 100 AnySetup *cupsPrintQuality
+*DefaultcupsPrintQuality: Normal
+*cupsPrintQuality Draft/Draft (300x300, fastest): "<</HWResolution[300 300]/cupsCompression 3>>setpagedevice"
+*cupsPrintQuality Normal/Normal (600x600): "<</HWResolution[600 600]/cupsCompression 2>>setpagedevice"
+*cupsPrintQuality High/High (600x600 HIGH): "<</HWResolution[600 600]/cupsCompression 1>>setpagedevice"
+```
+
+```sh
+sudo python3 tools/fix_print_quality.py /etc/cups/ppd/YOUR_QUEUE.ppd
+sudo systemctl restart cups
+```
+
+Before: `print-quality-supported = normal,high`, high a no-op.
+After: `draft,normal,high`, output 115 KB / 466 KB / 672 KB — all three distinct.
+
+Clients must regenerate their queue (`lpadmin -x` then re-add with `-m everywhere`)
+to pick up the new enum.
+
+Note the Gutenprint `Resolution` option still exposes the real print modes, including
+the photo ones (`603x600dpi` = "PHOTO HIGHEST", 3x the data), and is honoured. On an
+IPP Everywhere client that surfaces as `printer-resolution`.
+
+## Borderless: not real on this model, and a trap
+
+macOS invents `<size>.Borderless` page sizes for any media the printer reports as
+zero-margin, and the Gutenprint PPD is a factory for that (see the margin section).
+Picking one sends a page-size name the server does not have, so CUPS falls back to
+the **first** page size in the PPD — measured: `PageSize=A5.Borderless` produced
+letter-sized output (879 KB vs 467 KB for real A5). On A5 paper that looks like
+huge uneven padding and clipped content.
+
+Do not try to fix this by adding `.Borderless` aliases to the PPD: CUPS does not
+honour them as page sizes, and the request still falls back.
+
+The fix is to make the margins real (which stops the phantom options being offered
+at all) and to regenerate the client queue. Genuine borderless would need
+`StpFullBleed=True` plus per-size overspray calibration that Gutenprint does not
+have for this model.
