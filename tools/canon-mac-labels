@@ -1,0 +1,49 @@
+#!/bin/bash
+# canon-mac-labels — make macOS show the quality / media options for an
+# IPP Everywhere Canon queue.
+#
+# When CUPS on macOS generates a queue from IPP attributes (-m everywhere), the
+# resulting PPD has no display labels:
+#
+#   *OpenUI *cupsPrintQuality:        PickOne     <- macOS has nothing to draw
+#   *OpenUI *PageSize:                PickOne
+#
+# Apple's own AirPrint PPDs do carry them:
+#
+#   *OpenUI *cupsPrintQuality/Quality:      PickOne
+#   *OpenUI *PageSize/Media Size:           PickOne
+#
+# Without a label the option exists but the print dialog never renders it, which
+# is why "Print Quality" is missing even though print-quality-supported is
+# draft,normal,high on the server and `lp -o print-quality=5` works.
+#
+# Re-run this after recreating the queue (lpadmin -x + -m everywhere).
+set -e
+
+QUEUE="${1:-Canon_G1010}"
+PPD="/private/etc/cups/ppd/${QUEUE}.ppd"
+
+[ -f "$PPD" ] || { echo "No PPD for queue '$QUEUE' ($PPD)" >&2; exit 1; }
+[ "$(id -u)" = "0" ] || { echo "Run with sudo." >&2; exit 1; }
+
+cp -n "$PPD" "${PPD}.orig-labels"
+
+sed -i '' \
+    -e 's|^\*OpenUI \*PageSize:|*OpenUI *PageSize/Media Size:|' \
+    -e 's|^\*OpenUI \*PageRegion:|*OpenUI *PageRegion/Media Size:|' \
+    -e 's|^\*OpenUI \*MediaType:|*OpenUI *MediaType/Media Type:|' \
+    -e 's|^\*OpenUI \*ColorModel:|*OpenUI *ColorModel/Color Mode:|' \
+    -e 's|^\*OpenUI \*cupsPrintQuality:|*OpenUI *cupsPrintQuality/Quality:|' \
+    "$PPD"
+
+# restart cupsd so it reloads the PPD
+launchctl kickstart -k system/org.cups.cupsd 2>/dev/null || killall cupsd || true
+sleep 2
+
+echo "Labelled panes in ${PPD}:"
+grep -a '^\*OpenUI' "$PPD" | sed 's/^/  /'
+echo
+echo "Print Quality choices:"
+grep -a '^\*cupsPrintQuality ' "$PPD" | sed 's/ setpagedevice.*//' | sed 's/^/  /'
+echo
+echo "Reopen the print dialog (and use Show Details) to see Quality."

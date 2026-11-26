@@ -324,3 +324,42 @@ The fix is to make the margins real (which stops the phantom options being offer
 at all) and to regenerate the client queue. Genuine borderless would need
 `StpFullBleed=True` plus per-size overspray calibration that Gutenprint does not
 have for this model.
+
+## macOS shows no Print Quality option and it is a labelling problem
+
+After adding `cupsPrintQuality`, the server correctly advertises
+`print-quality-supported = draft,normal,high`, and from macOS:
+
+```sh
+lp -d Canon_G1010 -o print-quality=3 file.pdf   # 115 KB of raster
+lp -d Canon_G1010 -o print-quality=5 file.pdf   # 672 KB of raster
+```
+
+...both work. But the print dialog still shows no Quality control, because CUPS on
+macOS generates the `-m everywhere` PPD **without display labels**:
+
+```
+*OpenUI *PageSize:            PickOne      <- macOS has nothing to draw
+*OpenUI *MediaType:           PickOne
+*OpenUI *cupsPrintQuality:    PickOne
+```
+
+Apple's own AirPrint PPDs carry them (`*OpenUI *cupsPrintQuality/Quality:`), and a
+PPD option with no `/Label` is invisible in the macOS print dialog even though it is
+valid and functional.
+
+`tools/canon-mac-labels` adds the labels to the client PPD and restarts cupsd:
+
+```sh
+sudo tools/canon-mac-labels Canon_G1010
+```
+
+Re-run it after every `lpadmin -x` + `-m everywhere`, since that regenerates the PPD
+without labels again. Backs up to `.orig-labels`.
+
+If the pane still does not appear, the per-job route always works:
+
+```sh
+lp -d Canon_G1010 -o print-quality=5 file.pdf        # 3=draft 4=normal 5=high
+lp -d Canon_G1010 -o printer-resolution=603x600dpi   # the Gutenprint photo mode
+```
